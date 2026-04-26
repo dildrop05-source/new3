@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dil Drop Admin Panel 🛠️</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🛠️</div>
+    <h1>Dil Drop Admin</h1>
+    <p class="login-sub">Sign in to manage your orders & customers</p>
+    <div class="form-group">
+      <label>Admin Email</label>
+      <input class="form-input" id="adminEmail" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')adminLogin()"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input class="form-input" id="adminPass" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')adminLogin()"/>
+    </div>
+    <button class="btn-primary btn-full" onclick="adminLogin()">Login to Admin Panel 🛠️</button>
+    <div id="loginError" class="login-error" style="display:none"></div>
+    <div class="login-back">
+      <a href="index.html">← Back to Website</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN DASHBOARD ===== -->
+<div id="adminDashboard" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">💝</span>
+      <div>
+        <div class="logo-title">Dil Drop</div>
+        <div class="logo-sub">Admin Panel</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showSection('dashboard',this)" data-section="dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showSection('orders',this)" data-section="orders">
+        <span class="nav-icon">📦</span><span>All Orders</span>
+        <span class="nav-badge" id="sbOrderBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showSection('qrorders',this)" data-section="qrorders">
+        <span class="nav-icon">📱</span><span>QR Orders</span>
+        <span class="nav-badge" id="sbQRBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="showSection('customers',this)" data-section="customers">
+        <span class="nav-icon">👥</span><span>Customers</span>
+      </div>
+      <div class="nav-item" onclick="showSection('analytics',this)" data-section="analytics">
+        <span class="nav-icon">📈</span><span>Analytics</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-info" id="adminUserInfo"></div>
+      <button class="btn-logout" onclick="adminLogout()">🚪 Logout</button>
+      <a href="index.html" class="btn-site">🌐 View Website</a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div>
+          <h2 class="topbar-title" id="topbarTitle">Dashboard</h2>
+          <div class="topbar-sub" id="topbarSub">Welcome back, Admin</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="last-refresh" id="lastRefresh"></div>
+        <button class="btn-refresh" onclick="loadData()">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <!-- SECTION: DASHBOARD -->
+    <section class="section active" id="sec-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card rose">
+          <div class="stat-icon">📦</div>
+          <div class="stat-value" id="st-total">0</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-value" id="st-pending">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">₹</div>
+          <div class="stat-value" id="st-revenue">₹0</div>
+          <div class="stat-label">Revenue</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">📱</div>
+          <div class="stat-value" id="st-qr">0</div>
+          <div class="stat-label">QR Orders</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="st-customers">0</div>
+          <div class="stat-label">Customers</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="st-delivered">0</div>
+          <div class="stat-label">Delivered</div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🕐 Recent Orders</h3>
+          <button class="btn-text" onclick="showSection('orders',null)">View All →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="recentOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-header"><h3>⚡ Quick Actions</h3></div>
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="exportOrders()">📥 Export Orders CSV</button>
+          <button class="qa-btn" onclick="clearDelivered()">🧹 Archive Delivered</button>
+          <button class="qa-btn" onclick="window.open('https://wa.me/919028582201','_blank')">💬 WhatsApp Business</button>
+          <button class="qa-btn" onclick="showSection('analytics',null)">📈 View Analytics</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: ALL ORDERS -->
+    <section class="section" id="sec-orders">
+      <div class="card">
+        <div class="card-header">
+          <h3>📦 All Orders</h3>
+          <div class="filter-row">
+            <select id="filterStatus" onchange="renderOrders()" class="filter-select">
+              <option value="All">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Processing">Processing</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <select id="filterPayment" onchange="renderOrders()" class="filter-select">
+              <option value="All">All Payment</option>
+              <option value="UPI">UPI</option>
+              <option value="COD">COD</option>
+            </select>
+            <input type="text" id="searchOrders" placeholder="🔍 Search by name, phone, ID..." class="search-input" oninput="renderOrders()"/>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Items</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="allOrdersBody"></tbody>
+          </table>
+        </div>
+        <div id="ordersCount" class="table-footer"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: QR ORDERS -->
+    <section class="section" id="sec-qrorders">
+      <div class="card-header" style="padding:0 0 16px">
+        <h3>📱 QR Magic Orders</h3>
+        <div id="qrOrderCount" class="badge-count"></div>
+      </div>
+      <div id="qrOrdersList"></div>
+    </section>
+
+    <!-- SECTION: CUSTOMERS -->
+    <section class="section" id="sec-customers">
+      <div class="card">
+        <div class="card-header">
+          <h3>👥 All Customers</h3>
+          <input type="text" id="searchCustomers" placeholder="🔍 Search customers..." class="search-input" oninput="renderCustomers()"/>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+                <th>Last Order</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: ANALYTICS -->
+    <section class="section" id="sec-analytics">
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-header"><h3>💰 Revenue Breakdown</h3></div>
+          <div id="revenueBreakdown"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📦 Orders by Type</h3></div>
+          <div id="ordersByType"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>💳 Payment Methods</h3></div>
+          <div id="paymentBreakdown"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📊 Order Status</h3></div>
+          <div id="statusBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== ORDER DETAIL MODAL ===== -->
+<div class="modal-overlay" id="orderDetailModal" onclick="if(event.target===this)closeOrderModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalOrderId">Order Details</h3>
+      <button class="modal-close" onclick="closeOrderModal()">✕</button>
+    </div>
+    <div id="modalOrderContent"></div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>
